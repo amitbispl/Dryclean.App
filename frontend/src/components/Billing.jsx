@@ -115,7 +115,7 @@ export default function Billing() {
         <div class="row"><span>Delivery:</span><span>${fmtDate(detail.deliveryDate)}</span></div>
         ${barcodeHtml}
         <hr>
-        ${(detail.items || []).map(i => `<div class="row"><span>${i.productName} \xd7${i.qty}</span><span>Rs.${i.amount}</span></div>`).join('')}
+        ${(detail.items || []).map(i => `<div class="row"><span>${i.productName} ×${i.qty}</span><span>Rs.${i.amount}</span></div>`).join('')}
         <hr>
         <div class="row"><span>Booking Amt:</span><strong>Rs.${detail.total}</strong></div>
         ${detail.discount > 0 ? `<div class="row"><span>Discount:</span><span>-Rs.${detail.discount}</span></div>` : ''}

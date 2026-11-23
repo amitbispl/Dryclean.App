@@ -76,7 +76,7 @@ export default function NewOrder() {
           custId = nc.id
         } catch (ce) {
           if (ce.response?.status === 409) {
-            // Mobile already registered â€” look up existing customer
+            // Mobile already registered — look up existing customer
             const existing = customers.find(x => x.mobile === form.mobile)
             if (existing) custId = existing.id
           } else { throw ce }
@@ -149,12 +149,12 @@ export default function NewOrder() {
             <div class="row"><span>Customer:</span><span>${detail.custName}</span></div>
             <div class="row"><span>Mobile:</span><span>${detail.mobile}</span></div>
             <div class="row"><span>Delivery:</span><span>${fmtDate(detail.deliveryDate)}</span></div><hr>
-            ${(detail.items || []).map(i => `<div class="row"><span>${i.productName} \xd7${i.qty}</span><span>â‚¹${i.amount}</span></div>`).join('')}
+            ${(detail.items || []).map(i => `<div class="row"><span>${i.productName} ×${i.qty}</span><span>₹${i.amount}</span></div>`).join('')}
             <hr>
-            <div class="row"><span>Total:</span><strong>â‚¹${detail.total}</strong></div>
-            ${detail.discount > 0 ? `<div class="row"><span>Discount:</span><span>-â‚¹${detail.discount}</span></div>` : ''}
-            <div class="row"><span>Advance:</span><span>â‚¹${detail.advance}</span></div>
-            <div class="total"><span>Balance Due:</span><span>â‚¹${detail.balance}</span></div>
+            <div class="row"><span>Total:</span><strong>₹${detail.total}</strong></div>
+            ${detail.discount > 0 ? `<div class="row"><span>Discount:</span><span>-₹${detail.discount}</span></div>` : ''}
+            <div class="row"><span>Advance:</span><span>₹${detail.advance}</span></div>
+            <div class="total"><span>Balance Due:</span><span>₹${detail.balance}</span></div>
             <p style="text-align:center;font-size:10px;margin-top:10px">${footerText}</p>
           </div>`
         }
@@ -169,7 +169,7 @@ export default function NewOrder() {
           <script>window.print();window.close();<\/script></body></html>`)
       }
     } catch {
-      // silent â€” don't block navigation on print error
+      // silent — don't block navigation on print error
     }
   }
 
@@ -197,7 +197,7 @@ export default function NewOrder() {
               <label>Customer Select / Search</label>
               <select onChange={e => onCustSelect(e.target.value)}>
                 <option value="">-- Select Customer --</option>
-                {customers.map(c => <option key={c.id} value={c.id}>{c.name} â€” {c.mobile}</option>)}
+                {customers.map(c => <option key={c.id} value={c.id}>{c.name} — {c.mobile}</option>)}
                 <option value="new">+ Add New Customer</option>
               </select>
             </div>
@@ -243,7 +243,7 @@ export default function NewOrder() {
         <div className="panel-body">
             <div className="table-wrap">
             <table className="prod-table">
-              <thead><tr><th style={{ width: '30%' }}>Product Name</th><th style={{ width: '15%' }}>Category</th><th style={{ width: '12%' }}>Qty</th><th style={{ width: '15%' }}>Rate (â‚¹)</th><th style={{ width: '15%' }}>Amount (â‚¹)</th><th style={{ width: '8%' }}>Del</th></tr></thead>
+              <thead><tr><th style={{ width: '30%' }}>Product Name</th><th style={{ width: '15%' }}>Category</th><th style={{ width: '12%' }}>Qty</th><th style={{ width: '15%' }}>Rate (₹)</th><th style={{ width: '15%' }}>Amount (₹)</th><th style={{ width: '8%' }}>Del</th></tr></thead>
               <tbody>
                 {items.map((item, i) => (
                   <tr key={i}>
@@ -281,19 +281,19 @@ export default function NewOrder() {
         <div className="panel-body">
           <div className="form-row-4">
             <div className="form-group">
-              <label>Total Amount (â‚¹)</label>
+              <label>Total Amount (₹)</label>
               <input type="number" value={total} readOnly style={{ fontSize: 18, fontWeight: 700, color: 'var(--blue)' }} />
             </div>
             <div className="form-group">
-              <label>Discount (â‚¹)</label>
+              <label>Discount (₹)</label>
               <input type="number" value={form.discount} min={0} onChange={e => setForm(f => ({ ...f, discount: e.target.value }))} placeholder="0" />
             </div>
             <div className="form-group">
-              <label>Advance Payment (â‚¹)</label>
+              <label>Advance Payment (₹)</label>
               <input type="number" value={form.advance} onChange={e => setForm(f => ({ ...f, advance: e.target.value }))} />
             </div>
             <div className="form-group">
-              <label>Balance Amount (â‚¹)</label>
+              <label>Balance Amount (₹)</label>
               <input type="number" value={balance} readOnly />
             </div>
           </div>
