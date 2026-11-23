@@ -14,6 +14,7 @@ export default function Billing() {
   const [printStatus, setPrintStatus] = useState('')   // '', 'printing', 'done', 'error'
   const [printError, setPrintError] = useState('')
   const [printCfg, setPrintCfg] = useState(loadPrintSettings)
+  const [printing, setPrinting] = useState(false)
   const [shopName, setShopName] = useState('')
 
   useEffect(() => {
@@ -41,45 +42,50 @@ export default function Billing() {
   async function handlePrint() {
     const cfg = { ...loadPrintSettings(), shopName }
     setPrintCfg(cfg)
-    if (cfg.defaultMode === 'bluetooth') {
-      setPrintModal(true)
-      setPrintStatus('printing')
-      setPrintError('')
-      try {
-        const data = await buildReceiptData(detail, fmtDate, fmtMoney, cfg)
-        await printBluetooth(data)
-        setPrintStatus('done')
-      } catch (e) {
-        setPrintStatus('error')
-        setPrintError(e.message || 'Bluetooth print failed')
+    setPrinting(true)
+    try {
+      if (cfg.defaultMode === 'bluetooth') {
+        setPrintModal(true)
+        setPrintStatus('printing')
+        setPrintError('')
+        try {
+          const data = await buildReceiptData(detail, fmtDate, fmtMoney, cfg)
+          await printBluetooth(data)
+          setPrintStatus('done')
+        } catch (e) {
+          setPrintStatus('error')
+          setPrintError(e.message || 'Bluetooth print failed')
+        }
+      } else if (cfg.defaultMode === 'usb') {
+        setPrintModal(true)
+        setPrintStatus('printing')
+        setPrintError('')
+        try {
+          const data = await buildReceiptData(detail, fmtDate, fmtMoney, cfg)
+          await printUSB(data)
+          setPrintStatus('done')
+        } catch (e) {
+          setPrintStatus('error')
+          setPrintError(e.message || 'USB print failed')
+        }
+      } else if (cfg.defaultMode === 'service') {
+        setPrintModal(true)
+        setPrintStatus('printing')
+        setPrintError('')
+        try {
+          const data = await buildReceiptData(detail, fmtDate, fmtMoney, cfg)
+          await printViaService(data, cfg.billPrinterName, cfg.serviceUrl)
+          setPrintStatus('done')
+        } catch (e) {
+          setPrintStatus('error')
+          setPrintError(e.message || 'Print service error')
+        }
+      } else {
+        // normal — open print window directly, no modal needed
+        printNormalWith(cfg)
       }
-    } else if (cfg.defaultMode === 'usb') {
-      setPrintModal(true)
-      setPrintStatus('printing')
-      setPrintError('')
-      try {
-        const data = await buildReceiptData(detail, fmtDate, fmtMoney, cfg)
-        await printUSB(data)
-        setPrintStatus('done')
-      } catch (e) {
-        setPrintStatus('error')
-        setPrintError(e.message || 'USB print failed')
-      }
-    } else if (cfg.defaultMode === 'service') {
-      setPrintModal(true)
-      setPrintStatus('printing')
-      setPrintError('')
-      try {
-        const data = await buildReceiptData(detail, fmtDate, fmtMoney, cfg)
-        await printViaService(data, cfg.billPrinterName, cfg.serviceUrl)
-        setPrintStatus('done')
-      } catch (e) {
-        setPrintStatus('error')
-        setPrintError(e.message || 'Print service error')
-      }
-    } else {
-      // normal — open print window directly, no modal needed
-      printNormalWith(cfg)
+    } finally {
+      setPrinting(false)
     }
   }
 
@@ -234,9 +240,9 @@ export default function Billing() {
       <Modal open={!!detail} title={`Invoice — ${detail?.id}`} onClose={() => setDetail(null)}
         footer={<>
           <div style={{ display: 'flex', gap: 2 }}>
-            <button className="btn btn-primary" style={{ borderRadius: '7px 0 0 7px' }} onClick={handlePrint}>
+            <button className="btn btn-primary" style={{ borderRadius: '7px 0 0 7px' }} onClick={handlePrint} disabled={printing}>
               <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-              Print
+              {printing ? 'Printing...' : 'Print'}
             </button>
             <button className="btn btn-primary" style={{ borderRadius: '0 7px 7px 0', padding: '7px 9px', borderLeft: '1px solid rgba(255,255,255,.25)' }}
               title="More print options" onClick={openPrintOptions}>

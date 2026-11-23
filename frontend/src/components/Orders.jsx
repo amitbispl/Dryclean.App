@@ -21,6 +21,7 @@ export default function Orders() {
   const [statusNote, setStatusNote] = useState('')
   const [shopName, setShopName] = useState('')
   const [categories, setCategories] = useState([])
+  const [printingTag, setPrintingTag] = useState(false)
   const toast = useToast()
 
   useEffect(() => {
@@ -49,6 +50,7 @@ export default function Orders() {
     const cfg = loadPrintSettings()
     const mode = cfg.tagMode || cfg.defaultMode
     const settings = { ...cfg, printerLanguage: cfg.tagLanguage || cfg.printerLanguage, shopName }
+    setPrintingTag(true)
     try {
       if (mode === 'bluetooth') {
         const data = await buildTagData(o, fmtDate, settings)
@@ -63,6 +65,8 @@ export default function Orders() {
       }
     } catch (e) {
       toast('Print tag failed: ' + (e.message || 'Error'), 'danger')
+    } finally {
+      setPrintingTag(false)
     }
   }
 
@@ -133,7 +137,9 @@ export default function Orders() {
       {/* Detail Modal */}
       <Modal open={!!detailOrder} title={`Order — ${detailOrder?.id}`} onClose={() => setDetailOrder(null)}
         footer={<>
-          <button className="btn btn-outline" onClick={() => detailOrder && printTag(detailOrder)}>Print Tag</button>
+          <button className="btn btn-outline" onClick={() => detailOrder && printTag(detailOrder)} disabled={printingTag}>
+            {printingTag ? 'Printing...' : 'Print Tag'}
+          </button>
           {detailOrder?.status !== 'Delivered' && detailOrder?.status !== 'Cancelled' &&
             <button className="btn btn-primary" onClick={() => { setStatusModal(detailOrder); setDetailOrder(null); setNewStatus('') }}>Update Status</button>}
           <button className="btn btn-outline" onClick={() => setDetailOrder(null)}>Close</button>
