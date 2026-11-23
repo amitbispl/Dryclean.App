@@ -266,7 +266,7 @@ export default function NewOrder() {
                     <td><input type="number" value={item.qty} min={1} onChange={e => updateItem(i, 'qty', e.target.value)} /></td>
                     <td><input type="number" value={item.rate} onChange={e => updateItem(i, 'rate', e.target.value)} /></td>
                     <td><input type="number" value={item.amount} onChange={e => updateItem(i, 'amount', e.target.value)} style={{ fontWeight: 700 }} /></td>
-                    <td><button className="btn btn-danger btn-sm" onClick={() => removeItem(i)}>âœ•</button></td>
+                    <td><button className="btn btn-danger btn-sm" onClick={() => removeItem(i)}>✕</button></td>
                   </tr>
                 ))}
               </tbody>
@@ -308,7 +308,7 @@ export default function NewOrder() {
           <div style={{ marginTop: 16, display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
             <button className="btn btn-outline" onClick={() => navigate('/')}>Cancel</button>
             <button className="btn btn-success" onClick={save} disabled={saving}>
-              {saving ? (printing ? 'Printing...' : 'Saving...') : 'âœ“ Save Order'}
+              {saving ? (printing ? 'Printing...' : 'Saving...') : '✔ Save Order'}
             </button>
           </div>
         </div>
