@@ -12,10 +12,13 @@ export default function Settings() {
   const [printSaved, setPrintSaved] = useState(false)
   const [servicePrinters, setServicePrinters] = useState([])
   const [serviceStatus, setServiceStatus] = useState('unknown')
+  const [autoStart, setAutoStart] = useState(false)
   const toast = useToast()
 
+  function svcUrl() { return printCfg.serviceUrl || 'http://127.0.0.1:9100' }
+
   async function checkService() {
-    const url = printCfg.serviceUrl || 'http://127.0.0.1:9100'
+    const url = svcUrl()
     setServiceStatus('checking')
     try {
       const ctrl = new AbortController()
@@ -24,10 +27,26 @@ export default function Settings() {
       clearTimeout(timer)
       const d = await r.json()
       setServiceStatus(d.status === 'ok' ? 'running' : 'stopped')
+      if (d.status === 'ok') {
+        fetch(`${url}/autostart`).then(r => r.json()).then(d => setAutoStart(d.enabled)).catch(() => {})
+      }
     } catch (e) {
       console.log('Print service check failed:', e.message)
       setServiceStatus('stopped')
     }
+  }
+
+  async function toggleAutoStart() {
+    const url = svcUrl()
+    try {
+      const r = await fetch(`${url}/autostart`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enable: !autoStart })
+      })
+      const d = await r.json()
+      setAutoStart(d.enabled)
+      toast(d.enabled ? 'Service will auto-start on Windows boot' : 'Auto-start disabled')
+    } catch { toast('Service not reachable', 'danger') }
   }
 
   useEffect(() => { checkService() }, [])
@@ -246,7 +265,7 @@ export default function Settings() {
 
       <div className="settings-section">
         <h3>Print Service</h3>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{
               width: 10, height: 10, borderRadius: '50%', display: 'inline-block',
@@ -257,26 +276,38 @@ export default function Settings() {
               {serviceStatus === 'running' ? 'Running' : serviceStatus === 'stopped' ? 'Stopped' : 'Checking...'}
             </span>
           </div>
-          <button className="btn btn-sm btn-outline" onClick={checkService}>Refresh Status</button>
-          {serviceStatus === 'stopped' && (
-            <button className="btn btn-sm btn-success" onClick={() => {
-              const url = (printCfg.serviceUrl || 'http://127.0.0.1:9100').replace(/https?:\/\//, '').split(':')
-              const port = url[1] || '9100'
-              toast(`Start the service: Run print-service/start.bat on port ${port}`, 'info')
-            }}>Start Service</button>
-          )}
+          <button className="btn btn-sm btn-outline" onClick={checkService}>Refresh</button>
           {serviceStatus === 'running' && (
             <button className="btn btn-sm btn-danger" onClick={async () => {
-              const url = printCfg.serviceUrl || 'http://127.0.0.1:9100'
               try {
-                await fetch(`${url}/shutdown`, { method: 'POST', signal: AbortSignal.timeout(3000) })
+                const ctrl = new AbortController()
+                const timer = setTimeout(() => ctrl.abort(), 3000)
+                await fetch(`${svcUrl()}/shutdown`, { method: 'POST', signal: ctrl.signal })
+                clearTimeout(timer)
               } catch {}
               setTimeout(checkService, 1000)
             }}>Stop Service</button>
           )}
         </div>
-        <p style={{ fontSize: 12, color: 'var(--gray400)' }}>
-          Service URL: {printCfg.serviceUrl || 'http://127.0.0.1:9100'}
+
+        {serviceStatus === 'stopped' && (
+          <div style={{ padding: '10px 14px', background: 'var(--red-lt)', borderRadius: 8, fontSize: 13, color: 'var(--red)', marginBottom: 10 }}>
+            Service is not running. Double-click <strong>start.bat</strong> on this PC to start it.
+          </div>
+        )}
+
+        {serviceStatus === 'running' && (
+          <div className="toggle-row" style={{ marginTop: 4 }}>
+            <div className="toggle-info">
+              <p>Auto-Start on Windows Boot</p>
+              <span>Start print service automatically when PC turns on</span>
+            </div>
+            <div className={`toggle${autoStart ? ' on' : ''}`} onClick={toggleAutoStart} />
+          </div>
+        )}
+
+        <p style={{ fontSize: 12, color: 'var(--gray400)', marginTop: 8 }}>
+          Service URL: {svcUrl()}
         </p>
       </div>
 

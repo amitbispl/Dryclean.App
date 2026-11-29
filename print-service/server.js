@@ -267,6 +267,39 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // GET /autostart — check if auto-start is enabled
+  if (req.method === 'GET' && url.pathname === '/autostart') {
+    const regCheck = `reg query "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run" /v DrycleanPrintService 2>nul`;
+    exec(regCheck, (err, stdout) => {
+      respond(res, 200, { enabled: !err && stdout.includes('DrycleanPrintService') }, origin);
+    });
+    return;
+  }
+
+  // POST /autostart — enable or disable auto-start on Windows boot
+  if (req.method === 'POST' && url.pathname === '/autostart') {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      try {
+        const { enable } = JSON.parse(body);
+        const exePath = process.execPath;
+        if (enable) {
+          const cmd = `reg add "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run" /v DrycleanPrintService /t REG_SZ /d "\\"${exePath}\\"" /f`;
+          exec(cmd, (err) => {
+            respond(res, 200, { ok: !err, enabled: true }, origin);
+          });
+        } else {
+          const cmd = `reg delete "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run" /v DrycleanPrintService /f`;
+          exec(cmd, (err) => {
+            respond(res, 200, { ok: true, enabled: false }, origin);
+          });
+        }
+      } catch (e) { respond(res, 400, { ok: false, error: e.message }, origin); }
+    });
+    return;
+  }
+
   // Health check
   if (req.method === 'GET' && url.pathname === '/') {
     respond(res, 200, { status: 'ok', service: 'DrycleanPrintService', port: PORT }, origin);
@@ -282,5 +315,7 @@ server.listen(PORT, '127.0.0.1', () => {
   console.log('  GET  /printers       — list installed Windows printers');
   console.log('  POST /print          — { printer, data: base64 } — send raw ESC/POS bytes');
   console.log('  POST /print-image    — { printer, image: base64png } — GDI image print (BarTender driver)');
+  console.log('  GET  /autostart      — check auto-start status');
+  console.log('  POST /autostart      — { enable: true/false } — toggle auto-start');
   console.log('\nPress Ctrl+C to stop.\n');
 });
