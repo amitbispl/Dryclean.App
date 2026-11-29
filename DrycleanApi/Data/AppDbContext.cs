@@ -64,6 +64,7 @@ public class AppDbContext : DbContext
             e.Property(x => x.CreatedBy).HasColumnName("created_by").HasMaxLength(100).HasDefaultValue("");
             e.Property(x => x.CreatedByIp).HasColumnName("created_by_ip").HasMaxLength(50).HasDefaultValue("");
             e.HasIndex(x => new { x.CompanyId, x.Mobile }).IsUnique().HasFilter("company_id IS NOT NULL");
+            e.HasIndex(x => x.CompanyId).HasDatabaseName("IX_customers_company_id");
         });
 
         mb.Entity<Product>(e => {
@@ -77,6 +78,7 @@ public class AppDbContext : DbContext
             e.Property(x => x.Emoji).HasColumnName("emoji").HasDefaultValue("");
             e.Property(x => x.Active).HasColumnName("active");
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
+            e.HasIndex(x => x.CompanyId).HasDatabaseName("IX_products_company_id");
         });
 
         mb.Entity<Order>(e => {
@@ -99,6 +101,12 @@ public class AppDbContext : DbContext
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
             e.HasMany(x => x.Items).WithOne(i => i.Order).HasForeignKey(i => i.OrderId).OnDelete(DeleteBehavior.Cascade);
             e.HasMany(x => x.History).WithOne(h => h.Order).HasForeignKey(h => h.OrderId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.CompanyId).HasDatabaseName("IX_orders_company_id");
+            e.HasIndex(x => new { x.CompanyId, x.Status }).HasDatabaseName("IX_orders_company_id_status");
+            e.HasIndex(x => new { x.CompanyId, x.EntryDate }).HasDatabaseName("IX_orders_company_id_entry_date");
+            e.HasIndex(x => new { x.CompanyId, x.DeliveryDate }).HasDatabaseName("IX_orders_company_id_delivery_date");
+            e.HasIndex(x => x.CreatedAt).HasDatabaseName("IX_orders_created_at");
+            e.HasIndex(x => x.CustId).HasDatabaseName("IX_orders_cust_id");
         });
 
         mb.Entity<OrderItem>(e => {
@@ -122,6 +130,7 @@ public class AppDbContext : DbContext
             e.Property(x => x.UpdatedAt).HasColumnName("updated_at");
             e.Property(x => x.UpdatedBy).HasColumnName("updated_by").HasMaxLength(50).HasDefaultValue("Admin");
             e.Property(x => x.Note).HasColumnName("note").HasDefaultValue("");
+            e.HasIndex(x => x.UpdatedAt).HasDatabaseName("IX_order_history_updated_at");
         });
 
         mb.Entity<Setting>(e => {
@@ -130,6 +139,7 @@ public class AppDbContext : DbContext
             e.Property(x => x.Key).HasColumnName("key").HasMaxLength(50);
             e.Property(x => x.CompanyId).HasColumnName("company_id");
             e.Property(x => x.Value).HasColumnName("value");
+            e.HasIndex(x => x.CompanyId).HasDatabaseName("IX_settings_company_id");
         });
 
         mb.Entity<SubscriptionPlan>(e => {
@@ -170,6 +180,7 @@ public class AppDbContext : DbContext
             e.Property(x => x.Name).HasColumnName("name").HasMaxLength(100);
             e.Property(x => x.Active).HasColumnName("active");
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
+            e.HasIndex(x => x.CompanyId).HasDatabaseName("IX_service_categories_company_id");
         });
 
         mb.HasSequence<long>("order_num_seq").StartsAt(10001).IncrementsBy(1);
