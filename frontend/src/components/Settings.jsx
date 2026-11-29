@@ -16,11 +16,18 @@ export default function Settings() {
 
   async function checkService() {
     const url = printCfg.serviceUrl || 'http://127.0.0.1:9100'
+    setServiceStatus('checking')
     try {
-      const r = await fetch(url, { signal: AbortSignal.timeout(3000) })
+      const ctrl = new AbortController()
+      const timer = setTimeout(() => ctrl.abort(), 3000)
+      const r = await fetch(url, { signal: ctrl.signal })
+      clearTimeout(timer)
       const d = await r.json()
       setServiceStatus(d.status === 'ok' ? 'running' : 'stopped')
-    } catch { setServiceStatus('stopped') }
+    } catch (e) {
+      console.log('Print service check failed:', e.message)
+      setServiceStatus('stopped')
+    }
   }
 
   useEffect(() => { checkService() }, [])
