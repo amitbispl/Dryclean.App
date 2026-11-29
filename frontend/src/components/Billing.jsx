@@ -183,7 +183,7 @@ export default function Billing() {
       <div class="copy" style="${c > 0 ? 'border-top:2px dashed #000;margin-top:10px;padding-top:8px' : ''}">
         ${logoHtml}
         <h2>${displayName}</h2>
-        <p style="text-align:center;font-size:13px">Tax Invoice</p>
+        <p style="text-align:center;font-size:11px">Tax Invoice</p>
         <hr>
         <div class="row"><span>Invoice No:</span><strong>${detail.id}</strong></div>
         <div class="row"><span>Date:</span><span>${fmtDate(detail.entryDate)}</span></div>
@@ -198,8 +198,8 @@ export default function Billing() {
         ${detail.discount > 0 ? `<div class="row"><span>Discount:</span><span>-Rs.${detail.discount}</span></div>` : ''}
         <div class="row"><span>Received:</span><span>Rs.${detail.advance}</span></div>
         <div class="total"><span>Balance Due:</span><span>Rs.${detail.balance}</span></div>
-        <p style="text-align:center;margin-top:6px;font-size:13px">Payment: ${detail.payMode || ''}</p>
-        <p style="text-align:center;font-size:12px;margin-top:4px">${footerText}</p>
+        <p style="text-align:center;margin-top:6px;font-size:11px">Payment: ${detail.payMode || ''}</p>
+        <p style="text-align:center;font-size:10px;margin-top:4px">${footerText}</p>
       </div>`
     }
 
@@ -211,10 +211,10 @@ export default function Billing() {
     w.document.write(`<html><head><title>Invoice ${detail.id}</title>
     <style>
       *{box-sizing:border-box;margin:0;padding:0}
-      body{font-family:Arial;width:100%;padding:3mm 3mm 0 3mm;font-size:14px}
-      h2{text-align:center;font-size:18px;margin:4px 0 2px}
-      .row{display:flex;justify-content:space-between;padding:3px 0}
-      .total{background:#000;color:#fff;padding:8px 10px;display:flex;justify-content:space-between;font-weight:700;margin-top:2px;font-size:15px}
+      body{font-family:Arial;width:100%;padding:3mm 3mm 0 3mm;font-size:12px}
+      h2{text-align:center;font-size:16px;margin:4px 0 2px}
+      .row{display:flex;justify-content:space-between;padding:2px 0}
+      .total{background:#000;color:#fff;padding:6px 8px;display:flex;justify-content:space-between;font-weight:700;margin-top:2px}
       hr{border:none;border-top:1px dashed #ccc;margin:5px 0}
       svg{display:block;width:100%}
       @media print{
