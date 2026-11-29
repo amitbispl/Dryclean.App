@@ -108,34 +108,34 @@ export default function Billing() {
     }
 
     const itemsHtml = (detail.items || []).map(i =>
-      `<tr><td style="padding:4px 8px;border-bottom:1px solid #eee">${i.productName} x${i.qty}</td><td style="padding:4px 8px;border-bottom:1px solid #eee;text-align:right">Rs.${i.amount}</td></tr>`
+      `<tr><td style="padding:2px 4px;border-bottom:1px solid #eee;font-size:8px">${i.productName} x${i.qty}</td><td style="padding:2px 4px;border-bottom:1px solid #eee;text-align:right;font-size:8px">Rs.${i.amount}</td></tr>`
     ).join('')
 
     const html = `
-      <div style="font-family:Arial;max-width:320px;margin:0 auto;padding:16px;font-size:13px">
-        <h2 style="text-align:center;margin:0 0 4px;font-size:18px">${displayName}</h2>
-        <p style="text-align:center;color:#666;margin:0 0 12px;font-size:12px">Tax Invoice</p>
-        <hr style="border:none;border-top:1px solid #ddd;margin:8px 0">
-        <table style="width:100%;font-size:12px;margin-bottom:4px">
-          <tr><td style="padding:3px 0;color:#666">Invoice No</td><td style="text-align:right;font-weight:700">${detail.id}</td></tr>
-          <tr><td style="padding:3px 0;color:#666">Date</td><td style="text-align:right">${fmtDate(detail.entryDate)}</td></tr>
-          <tr><td style="padding:3px 0;color:#666">Customer</td><td style="text-align:right">${detail.custName}</td></tr>
-          <tr><td style="padding:3px 0;color:#666">Mobile</td><td style="text-align:right">${detail.mobile || ''}</td></tr>
-          <tr><td style="padding:3px 0;color:#666">Delivery</td><td style="text-align:right">${fmtDate(detail.deliveryDate)}</td></tr>
+      <div style="font-family:Arial;width:210px;padding:8px;font-size:8px">
+        <h2 style="text-align:center;margin:0 0 2px;font-size:11px">${displayName}</h2>
+        <p style="text-align:center;color:#666;margin:0 0 6px;font-size:7px">Tax Invoice</p>
+        <hr style="border:none;border-top:1px solid #ddd;margin:4px 0">
+        <table style="width:100%;font-size:8px;margin-bottom:2px">
+          <tr><td style="padding:1px 0;color:#666">Invoice No</td><td style="text-align:right;font-weight:700">${detail.id}</td></tr>
+          <tr><td style="padding:1px 0;color:#666">Date</td><td style="text-align:right">${fmtDate(detail.entryDate)}</td></tr>
+          <tr><td style="padding:1px 0;color:#666">Customer</td><td style="text-align:right">${detail.custName}</td></tr>
+          <tr><td style="padding:1px 0;color:#666">Mobile</td><td style="text-align:right">${detail.mobile || ''}</td></tr>
+          <tr><td style="padding:1px 0;color:#666">Delivery</td><td style="text-align:right">${fmtDate(detail.deliveryDate)}</td></tr>
         </table>
-        <hr style="border:none;border-top:1px solid #ddd;margin:8px 0">
-        <table style="width:100%;font-size:12px">${itemsHtml}</table>
-        <hr style="border:none;border-top:1px solid #ddd;margin:8px 0">
-        <table style="width:100%;font-size:13px">
-          <tr><td style="padding:3px 0;font-weight:700">Total</td><td style="text-align:right;font-weight:700">Rs.${detail.total}</td></tr>
-          ${detail.discount > 0 ? `<tr><td style="padding:3px 0;color:#e67e22">Discount</td><td style="text-align:right;color:#e67e22">-Rs.${detail.discount}</td></tr>` : ''}
-          <tr><td style="padding:3px 0">Received</td><td style="text-align:right">Rs.${detail.advance}</td></tr>
+        <hr style="border:none;border-top:1px solid #ddd;margin:4px 0">
+        <table style="width:100%;font-size:8px">${itemsHtml}</table>
+        <hr style="border:none;border-top:1px solid #ddd;margin:4px 0">
+        <table style="width:100%;font-size:8px">
+          <tr><td style="padding:1px 0;font-weight:700">Total</td><td style="text-align:right;font-weight:700">Rs.${detail.total}</td></tr>
+          ${detail.discount > 0 ? `<tr><td style="padding:1px 0;color:#e67e22">Discount</td><td style="text-align:right;color:#e67e22">-Rs.${detail.discount}</td></tr>` : ''}
+          <tr><td style="padding:1px 0">Received</td><td style="text-align:right">Rs.${detail.advance}</td></tr>
         </table>
-        <div style="background:#000;color:#fff;padding:8px 10px;display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin-top:6px;border-radius:4px">
+        <div style="background:#000;color:#fff;padding:4px 6px;display:flex;justify-content:space-between;font-weight:700;font-size:9px;margin-top:4px;border-radius:3px">
           <span>Balance Due</span><span>Rs.${detail.balance}</span>
         </div>
-        <p style="text-align:center;color:#888;font-size:11px;margin-top:10px">Payment: ${detail.payMode || ''}</p>
-        <p style="text-align:center;color:#aaa;font-size:10px;margin-top:4px">Thank you for choosing ${displayName}!</p>
+        <p style="text-align:center;color:#888;font-size:7px;margin-top:6px">Payment: ${detail.payMode || ''}</p>
+        <p style="text-align:center;color:#aaa;font-size:6px;margin-top:2px">Thank you for choosing ${displayName}!</p>
       </div>`
 
     const container = document.createElement('div')
@@ -144,10 +144,10 @@ export default function Billing() {
 
     try {
       const blob = await window.html2pdf().from(container).set({
-        margin: [4, 2, 4, 2],
+        margin: [2, 1, 2, 1],
         filename: `Invoice-${detail.id}.pdf`,
-        html2canvas: { scale: 2 },
-        jsPDF: { unit: 'mm', format: [80, 200], orientation: 'portrait' }
+        html2canvas: { scale: 3 },
+        jsPDF: { unit: 'mm', format: [80, 160], orientation: 'portrait' }
       }).outputPdf('blob')
 
       const file = new File([blob], `Invoice-${detail.id}.pdf`, { type: 'application/pdf' })
