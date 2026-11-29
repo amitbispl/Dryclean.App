@@ -89,6 +89,16 @@ export default function Billing() {
     }
   }
 
+  function sendWhatsApp() {
+    if (!detail) return
+    const phone = (detail.mobile || '').replace(/\D/g, '')
+    if (!phone) { alert('No mobile number for this customer'); return }
+    const num = phone.length === 10 ? '91' + phone : phone
+    const items = (detail.items || []).map(i => `  ${i.productName} x${i.qty} = Rs.${i.amount}`).join('\n')
+    const msg = `*${shopName || 'WashMitra'} - Invoice*\n\nInvoice No: ${detail.id}\nDate: ${fmtDate(detail.entryDate)}\nDelivery: ${fmtDate(detail.deliveryDate)}\n\n*Items:*\n${items}\n\nTotal: Rs.${detail.total}${detail.discount > 0 ? `\nDiscount: -Rs.${detail.discount}` : ''}\nReceived: Rs.${detail.advance}\n*Balance Due: Rs.${detail.balance}*\n\nPayment: ${detail.payMode || ''}\n\nThank you!`
+    window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, '_blank')
+  }
+
   function printNormalWith(cfg) {
     if (!detail) return
     const { paperSize, showLogo, footerText, copies, barcode: showBarcode, shopName: sName } = cfg
@@ -106,7 +116,7 @@ export default function Billing() {
       <div class="copy" style="${c > 0 ? 'border-top:2px dashed #000;margin-top:10px;padding-top:8px' : ''}">
         ${logoHtml}
         <h2>${displayName}</h2>
-        <p style="text-align:center;font-size:11px">Tax Invoice</p>
+        <p style="text-align:center;font-size:13px">Tax Invoice</p>
         <hr>
         <div class="row"><span>Invoice No:</span><strong>${detail.id}</strong></div>
         <div class="row"><span>Date:</span><span>${fmtDate(detail.entryDate)}</span></div>
@@ -121,23 +131,23 @@ export default function Billing() {
         ${detail.discount > 0 ? `<div class="row"><span>Discount:</span><span>-Rs.${detail.discount}</span></div>` : ''}
         <div class="row"><span>Received:</span><span>Rs.${detail.advance}</span></div>
         <div class="total"><span>Balance Due:</span><span>Rs.${detail.balance}</span></div>
-        <p style="text-align:center;margin-top:6px;font-size:11px">Payment: ${detail.payMode || ''}</p>
-        <p style="text-align:center;font-size:10px;margin-top:4px">${footerText}</p>
+        <p style="text-align:center;margin-top:6px;font-size:13px">Payment: ${detail.payMode || ''}</p>
+        <p style="text-align:center;font-size:12px;margin-top:4px">${footerText}</p>
       </div>`
     }
 
     const w = window.open('', '_blank')
     const barcodeInit = showBarcode !== false ? `
       <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"><\/script>
-      <script>document.querySelectorAll(".barcode-sv").forEach(el=>JsBarcode(el,"${barcodeVal}",{format:"CODE128",width:1.5,height:36,displayValue:true,fontSize:9,margin:2}));<\/script>
+      <script>document.querySelectorAll(".barcode-sv").forEach(el=>JsBarcode(el,"${barcodeVal}",{format:"CODE128",width:2.5,height:50,displayValue:true,fontSize:12,margin:4}));<\/script>
     ` : ''
     w.document.write(`<html><head><title>Invoice ${detail.id}</title>
     <style>
       *{box-sizing:border-box;margin:0;padding:0}
-      body{font-family:Arial;width:100%;padding:3mm 3mm 0 3mm;font-size:12px}
-      h2{text-align:center;font-size:16px;margin:4px 0 2px}
-      .row{display:flex;justify-content:space-between;padding:2px 0}
-      .total{background:#000;color:#fff;padding:6px 8px;display:flex;justify-content:space-between;font-weight:700;margin-top:2px}
+      body{font-family:Arial;width:100%;padding:3mm 3mm 0 3mm;font-size:14px}
+      h2{text-align:center;font-size:18px;margin:4px 0 2px}
+      .row{display:flex;justify-content:space-between;padding:3px 0}
+      .total{background:#000;color:#fff;padding:8px 10px;display:flex;justify-content:space-between;font-weight:700;margin-top:2px;font-size:15px}
       hr{border:none;border-top:1px dashed #ccc;margin:5px 0}
       svg{display:block;width:100%}
       @media print{
@@ -251,6 +261,12 @@ export default function Billing() {
               </svg>
             </button>
           </div>
+          <button className="btn btn-outline" style={{ color: '#25D366', borderColor: '#25D366' }} onClick={sendWhatsApp}>
+            <svg viewBox="0 0 24 24" style={{ width: 16, height: 16, fill: '#25D366' }}>
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+            </svg>
+            WhatsApp
+          </button>
           <button className="btn btn-outline" onClick={() => setDetail(null)}>Close</button>
         </>}>
         {detail && (

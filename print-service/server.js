@@ -259,6 +259,13 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // POST /shutdown — gracefully stop the service
+  if (req.method === 'POST' && url.pathname === '/shutdown') {
+    respond(res, 200, { status: 'shutting_down' }, origin);
+    setTimeout(() => { server.close(); process.exit(0); }, 500);
+    return;
+  }
+
   // Health check
   if (req.method === 'GET' && url.pathname === '/') {
     respond(res, 200, { status: 'ok', service: 'DrycleanPrintService', port: PORT }, origin);

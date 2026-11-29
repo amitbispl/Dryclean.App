@@ -11,7 +11,19 @@ export default function Settings() {
   const [printCfg, setPrintCfg] = useState(() => loadPrintSettings())
   const [printSaved, setPrintSaved] = useState(false)
   const [servicePrinters, setServicePrinters] = useState([])
+  const [serviceStatus, setServiceStatus] = useState('unknown')
   const toast = useToast()
+
+  async function checkService() {
+    const url = printCfg.serviceUrl || 'http://127.0.0.1:9100'
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(3000) })
+      const d = await r.json()
+      setServiceStatus(d.status === 'ok' ? 'running' : 'stopped')
+    } catch { setServiceStatus('stopped') }
+  }
+
+  useEffect(() => { checkService() }, [])
 
   useEffect(() => {
     getSettings().then(data => setForm(data)).finally(() => setLoading(false))
@@ -223,6 +235,42 @@ export default function Settings() {
             {printSaved ? '✓ Saved!' : '✓ Save Print Settings'}
           </button>
         </div>
+      </div>
+
+      <div className="settings-section">
+        <h3>Print Service</h3>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{
+              width: 10, height: 10, borderRadius: '50%', display: 'inline-block',
+              background: serviceStatus === 'running' ? 'var(--green)' : serviceStatus === 'stopped' ? 'var(--red)' : 'var(--gray400)',
+              boxShadow: serviceStatus === 'running' ? '0 0 6px var(--green)' : 'none'
+            }} />
+            <span style={{ fontWeight: 600, fontSize: 14 }}>
+              {serviceStatus === 'running' ? 'Running' : serviceStatus === 'stopped' ? 'Stopped' : 'Checking...'}
+            </span>
+          </div>
+          <button className="btn btn-sm btn-outline" onClick={checkService}>Refresh Status</button>
+          {serviceStatus === 'stopped' && (
+            <button className="btn btn-sm btn-success" onClick={() => {
+              const url = (printCfg.serviceUrl || 'http://127.0.0.1:9100').replace(/https?:\/\//, '').split(':')
+              const port = url[1] || '9100'
+              toast(`Start the service: Run print-service/start.bat on port ${port}`, 'info')
+            }}>Start Service</button>
+          )}
+          {serviceStatus === 'running' && (
+            <button className="btn btn-sm btn-danger" onClick={async () => {
+              const url = printCfg.serviceUrl || 'http://127.0.0.1:9100'
+              try {
+                await fetch(`${url}/shutdown`, { method: 'POST', signal: AbortSignal.timeout(3000) })
+              } catch {}
+              setTimeout(checkService, 1000)
+            }}>Stop Service</button>
+          )}
+        </div>
+        <p style={{ fontSize: 12, color: 'var(--gray400)' }}>
+          Service URL: {printCfg.serviceUrl || 'http://127.0.0.1:9100'}
+        </p>
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'flex-end' }}>

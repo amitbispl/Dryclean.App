@@ -50,19 +50,37 @@ export default function NewOrder() {
   }
 
   function updateItem(i, field, val) {
-    setItems(prev => prev.map((item, idx) => {
-      if (idx !== i) return item
-      const updated = { ...item, [field]: val }
-      if (field === 'product_name') {
+    setItems(prev => {
+      const newItems = prev.map((item, idx) => {
+        if (idx !== i) return item
+        const updated = { ...item, [field]: val }
+        if (field === 'product_name') {
+          const p = products.find(x => x.name === val)
+          if (p) { updated.category = p.category; updated.rate = p.price; updated.amount = p.price * item.qty }
+        }
+        if (field === 'qty') updated.amount = updated.rate * (parseFloat(val) || 1)
+        if (field === 'rate') updated.amount = (parseFloat(val) || 0) * updated.qty
+        if (field === 'amount') updated.amount = parseFloat(val) || 0
+        return updated
+      })
+      if (field === 'product_name' && val && i === prev.length - 1) {
         const p = products.find(x => x.name === val)
-        if (p) { updated.category = p.category; updated.rate = p.price; updated.amount = p.price * item.qty }
+        if (p) newItems.push({ product_name: '', category: '', qty: 1, rate: 0, amount: 0 })
       }
-      if (field === 'qty') updated.amount = updated.rate * (parseFloat(val) || 1)
-      if (field === 'rate') updated.amount = (parseFloat(val) || 0) * updated.qty
-      if (field === 'amount') updated.amount = parseFloat(val) || 0
-      return updated
-    }))
+      return newItems
+    })
   }
+
+  useEffect(() => {
+    const handler = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'i') {
+        e.preventDefault()
+        addItem()
+      }
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [])
 
   async function save() {
     if (!form.custName || !form.mobile) { toast('Please fill customer details', 'danger'); return }
@@ -238,7 +256,7 @@ export default function NewOrder() {
       <div className="panel">
         <div className="panel-head">
           <div className="panel-title">Products / Items</div>
-          <button className="btn btn-outline btn-sm" onClick={addItem}>+ Add Item</button>
+          <button className="btn btn-outline btn-sm" onClick={addItem} title="Ctrl+I">+ Add Item (Ctrl+I)</button>
         </div>
         <div className="panel-body">
             <div className="table-wrap">
