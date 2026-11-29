@@ -89,14 +89,81 @@ export default function Billing() {
     }
   }
 
-  function sendWhatsApp() {
+  async function sendWhatsApp() {
     if (!detail) return
     const phone = (detail.mobile || '').replace(/\D/g, '')
     if (!phone) { alert('No mobile number for this customer'); return }
     const num = phone.length === 10 ? '91' + phone : phone
-    const items = (detail.items || []).map(i => `  ${i.productName} x${i.qty} = Rs.${i.amount}`).join('\n')
-    const msg = `*${shopName || 'WashMitra'} - Invoice*\n\nInvoice No: ${detail.id}\nDate: ${fmtDate(detail.entryDate)}\nDelivery: ${fmtDate(detail.deliveryDate)}\n\n*Items:*\n${items}\n\nTotal: Rs.${detail.total}${detail.discount > 0 ? `\nDiscount: -Rs.${detail.discount}` : ''}\nReceived: Rs.${detail.advance}\n*Balance Due: Rs.${detail.balance}*\n\nPayment: ${detail.payMode || ''}\n\nThank you!`
-    window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, '_blank')
+    const displayName = shopName || 'WashMitra'
+
+    // Load html2pdf.js once
+    if (!window.html2pdf) {
+      await new Promise((resolve, reject) => {
+        const s = document.createElement('script')
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'
+        s.onload = resolve
+        s.onerror = () => reject(new Error('Failed to load PDF library'))
+        document.head.appendChild(s)
+      })
+    }
+
+    const itemsHtml = (detail.items || []).map(i =>
+      `<tr><td style="padding:4px 8px;border-bottom:1px solid #eee">${i.productName} x${i.qty}</td><td style="padding:4px 8px;border-bottom:1px solid #eee;text-align:right">Rs.${i.amount}</td></tr>`
+    ).join('')
+
+    const html = `
+      <div style="font-family:Arial;max-width:320px;margin:0 auto;padding:16px;font-size:13px">
+        <h2 style="text-align:center;margin:0 0 4px;font-size:18px">${displayName}</h2>
+        <p style="text-align:center;color:#666;margin:0 0 12px;font-size:12px">Tax Invoice</p>
+        <hr style="border:none;border-top:1px solid #ddd;margin:8px 0">
+        <table style="width:100%;font-size:12px;margin-bottom:4px">
+          <tr><td style="padding:3px 0;color:#666">Invoice No</td><td style="text-align:right;font-weight:700">${detail.id}</td></tr>
+          <tr><td style="padding:3px 0;color:#666">Date</td><td style="text-align:right">${fmtDate(detail.entryDate)}</td></tr>
+          <tr><td style="padding:3px 0;color:#666">Customer</td><td style="text-align:right">${detail.custName}</td></tr>
+          <tr><td style="padding:3px 0;color:#666">Mobile</td><td style="text-align:right">${detail.mobile || ''}</td></tr>
+          <tr><td style="padding:3px 0;color:#666">Delivery</td><td style="text-align:right">${fmtDate(detail.deliveryDate)}</td></tr>
+        </table>
+        <hr style="border:none;border-top:1px solid #ddd;margin:8px 0">
+        <table style="width:100%;font-size:12px">${itemsHtml}</table>
+        <hr style="border:none;border-top:1px solid #ddd;margin:8px 0">
+        <table style="width:100%;font-size:13px">
+          <tr><td style="padding:3px 0;font-weight:700">Total</td><td style="text-align:right;font-weight:700">Rs.${detail.total}</td></tr>
+          ${detail.discount > 0 ? `<tr><td style="padding:3px 0;color:#e67e22">Discount</td><td style="text-align:right;color:#e67e22">-Rs.${detail.discount}</td></tr>` : ''}
+          <tr><td style="padding:3px 0">Received</td><td style="text-align:right">Rs.${detail.advance}</td></tr>
+        </table>
+        <div style="background:#000;color:#fff;padding:8px 10px;display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin-top:6px;border-radius:4px">
+          <span>Balance Due</span><span>Rs.${detail.balance}</span>
+        </div>
+        <p style="text-align:center;color:#888;font-size:11px;margin-top:10px">Payment: ${detail.payMode || ''}</p>
+        <p style="text-align:center;color:#aaa;font-size:10px;margin-top:4px">Thank you for choosing ${displayName}!</p>
+      </div>`
+
+    const container = document.createElement('div')
+    container.innerHTML = html
+    document.body.appendChild(container)
+
+    try {
+      const blob = await window.html2pdf().from(container).set({
+        margin: [4, 2, 4, 2],
+        filename: `Invoice-${detail.id}.pdf`,
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'mm', format: [80, 200], orientation: 'portrait' }
+      }).outputPdf('blob')
+
+      const file = new File([blob], `Invoice-${detail.id}.pdf`, { type: 'application/pdf' })
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: `Invoice ${detail.id}`, text: `Invoice from ${displayName}` })
+      } else {
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url; a.download = `Invoice-${detail.id}.pdf`; a.click()
+        URL.revokeObjectURL(url)
+        setTimeout(() => window.open(`https://wa.me/${num}?text=${encodeURIComponent(`Invoice ${detail.id} from ${displayName} - PDF attached separately`)}`, '_blank'), 500)
+      }
+    } finally {
+      document.body.removeChild(container)
+    }
   }
 
   function printNormalWith(cfg) {
