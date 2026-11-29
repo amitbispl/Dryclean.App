@@ -1,0 +1,22 @@
+{
+  "name": "print-service",
+  "version": "1.0.0",
+  "description": "Dryclean Print Service — silent Windows printing",
+  "main": "server.js",
+  "bin": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build": "pkg server.js --targets node18-win-x64 --output dist/PrintService.exe"
+  },
+  "pkg": {
+    "targets": ["node18-win-x64"],
+    "outputPath": "dist"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "pkg": "^5.8.1"
+  }
+}
